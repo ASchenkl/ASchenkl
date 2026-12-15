@@ -133,8 +133,9 @@ section{padding:clamp(70px,10vw,120px) clamp(16px,5vw,48px);max-width:1180px;mar
 .skill{margin-bottom:16px}
 .skill .lbl{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:6px}
 .skill .lbl span:last-child{color:var(--dim)}
-.track{font-size:.9rem;letter-spacing:-.05em;color:var(--green);white-space:nowrap;overflow:hidden}
-.track .empty{color:#1d3a24}
+.track{font-size:.9rem;letter-spacing:-.05em;display:flex;width:100%;overflow:hidden;white-space:nowrap}
+.track .full{color:var(--green);overflow:hidden;white-space:nowrap;width:0;flex-shrink:0}
+.track .empty{color:#1d3a24;flex:1;overflow:hidden;white-space:nowrap}
 
 /* Terminal */
 #term .body{min-height:320px;max-height:420px;overflow-y:auto;font-size:.88rem;cursor:text}
@@ -413,16 +414,20 @@ const SK = {
   'sk-lang': [['Python',90],['JavaScript',55],['TypeScript',45],['HTML / CSS',50]],
   'sk-focus': [['Game Development',90],['Game AI & Logic',70],['Web Development',75],['AI-assisted Coding',85],['Piano',70]],
 };
-const BLOCKS = 24;
+const FILL = '████████████████████████████████████████';
+const EMPTY = '░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░';
 const SPOKEN = [['German',100],['English',80],['Latin',40]];
 const skillRows = list => list.map(([n,v]) =>
-  `<div class="skill"><div class="lbl"><span>${n}</span><span>${v}%</span></div><div class="track" data-v="${v}"><span class="full"></span><span class="empty">${'░'.repeat(BLOCKS)}</span></div></div>`).join('');
+  `<div class="skill"><div class="lbl"><span>${n}</span><span>${v}%</span></div><div class="track" data-v="${v}"><span class="full">${FILL}</span><span class="empty">${EMPTY}</span></div></div>`).join('');
 for(const [id,list] of Object.entries(SK)) document.getElementById(id).innerHTML = skillRows(list);
 document.getElementById('sk-lang').insertAdjacentHTML('beforeend', skillRows(SPOKEN));
 function fillBar(t){
-  const n = Math.round(+t.dataset.v/100*BLOCKS); let k = 0;
-  const full = t.querySelector('.full'), empty = t.querySelector('.empty');
-  const iv = setInterval(() => { k++; full.textContent='█'.repeat(k); empty.textContent='░'.repeat(BLOCKS-k); if(k>=n) clearInterval(iv); }, 35);
+  const full = t.querySelector('.full');
+  full.style.width = '0%'; full.style.transition = 'none';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    full.style.transition = 'width 0.8s ease';
+    full.style.width = t.dataset.v + '%';
+  }));
 }
 
 /* ---------- Reveal + counters ---------- */
